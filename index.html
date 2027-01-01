@@ -1,0 +1,1743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AssetCheck — QR tool &amp; asset checkout | OmniTrack</title>
+<meta name="description" content="AssetCheck by OmniTrack (Omnica): QR-label tool and equipment checkout for trades, clinics, and small shops. No special hardware needed.">
+<style>
+:root{
+  --bg:#f4f6f8; --surface:#ffffff; --surface2:#eef3f6; --text:#16232c; --muted:#52646f;
+  --border:#d5dee4; --accent:#0b6e6e; --accent-dark:#084f4f; --on-accent:#ffffff;
+  --warn:#9a5b00; --warn-bg:#fff3d6; --danger:#b3261e; --danger-bg:#fdecea;
+  --ok:#146c2e; --ok-bg:#e6f4ea; --info-bg:#e8f1f8; --radius:12px;
+  --shadow:0 1px 3px rgba(16,35,44,.12),0 4px 14px rgba(16,35,44,.06);
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#10181d;--surface:#18242c;--surface2:#1f2f39;--text:#e8eff3;--muted:#a7b8c2;
+  --border:#2e414d;--accent:#2fb3a8;--accent-dark:#2fb3a8;--on-accent:#06231f;
+  --warn:#ffcf7d;--warn-bg:#3a2d10;--danger:#ffb4ab;--danger-bg:#3d1714;
+  --ok:#8fd6a4;--ok-bg:#14301d;--info-bg:#17303f;--shadow:none;}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.45}
+a{color:var(--accent)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px 48px}
+header.top{background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:20}
+.top-inner{max-width:1120px;margin:0 auto;padding:12px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.logo{width:42px;height:42px;flex:0 0 auto;border-radius:10px;background:var(--accent);display:grid;place-items:center}
+.logo svg{width:26px;height:26px;fill:var(--on-accent)}
+.brand h1{font-size:1.3rem;margin:0;line-height:1.1}
+.brand p{margin:0;color:var(--muted);font-size:.85rem}
+nav.tabs{display:flex;gap:6px;flex-wrap:wrap}
+nav.tabs button{background:transparent;border:1px solid transparent;border-radius:999px;padding:8px 14px;cursor:pointer;font-weight:600;color:var(--muted)}
+nav.tabs button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+.badge{display:inline-block;min-width:1.4em;text-align:center;background:var(--danger);color:#fff;border-radius:999px;padding:0 .35em;font-size:.78em;font-weight:700;vertical-align:middle}
+.banner{margin:16px 0 0;padding:12px 16px;border-radius:var(--radius);background:var(--warn-bg);border:1px solid var(--warn);color:var(--text)}
+.banner strong{color:var(--warn)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:16px 0}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px;box-shadow:var(--shadow)}
+.stat .num{font-size:1.9rem;font-weight:800;line-height:1}
+.stat .lbl{color:var(--muted);font-size:.85rem;margin-top:4px}
+.stat.alert .num{color:var(--danger)}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);margin:16px 0}
+.panel h2{margin:0 0 6px;font-size:1.15rem}
+.panel .sub{color:var(--muted);margin:0 0 12px;font-size:.92rem}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.field{display:flex;flex-direction:column;gap:4px;flex:1 1 160px;min-width:0}
+.field.grow{flex:2 1 220px}
+.field label{font-weight:600;font-size:.88rem}
+.field .hint{color:var(--muted);font-size:.8rem;font-weight:400}
+input[type="text"],input[type="search"],input[type="date"],input[type="datetime-local"],input[type="url"],select,textarea{
+  background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:9px 10px;width:100%}
+textarea{resize:vertical;min-height:64px}
+.btn{background:var(--accent);color:var(--on-accent);border:1px solid var(--accent);border-radius:8px;padding:9px 16px;font-weight:700;cursor:pointer}
+.btn:hover{background:var(--accent-dark)}
+.btn.secondary{background:var(--surface);color:var(--text);border-color:var(--border)}
+.btn.secondary:hover{background:var(--surface2)}
+.btn.danger{background:var(--surface);color:var(--danger);border-color:var(--danger)}
+.btn.small{padding:5px 10px;font-size:.88rem}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.asset-list{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.asset{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:start;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px;box-shadow:var(--shadow)}
+.asset h3{margin:0;font-size:1.05rem}
+.asset .meta{color:var(--muted);font-size:.88rem;margin-top:2px;overflow-wrap:anywhere}
+.asset .actions{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.pill{display:inline-block;border-radius:999px;padding:1px 9px;font-size:.78rem;font-weight:700;border:1px solid var(--border);background:var(--surface2);vertical-align:middle}
+.pill.available{background:var(--ok-bg);color:var(--ok);border-color:var(--ok)}
+.pill.checked-out{background:var(--info-bg);color:var(--text)}
+.pill.maintenance,.pill.lost{background:var(--warn-bg);color:var(--warn);border-color:var(--warn)}
+.pill.retired{background:var(--surface2);color:var(--muted)}
+.pill.overdue{background:var(--danger-bg);color:var(--danger);border-color:var(--danger)}
+.pill.demo{background:var(--warn-bg);color:var(--warn);border-color:var(--warn)}
+.empty{text-align:center;color:var(--muted);padding:32px 16px;border:1.5px dashed var(--border);border-radius:var(--radius);margin-top:14px}
+.empty strong{color:var(--text);display:block;font-size:1.05rem;margin-bottom:4px}
+.alert-item{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;border:1px solid var(--border);border-left:5px solid var(--warn);border-radius:8px;padding:10px 12px;margin-top:10px;background:var(--surface)}
+.alert-item.critical{border-left-color:var(--danger)}
+.alert-item .what{font-weight:700}
+.alert-item .when{color:var(--muted);font-size:.9rem}
+dialog{border:1px solid var(--border);border-radius:14px;background:var(--surface);color:var(--text);padding:0;max-width:min(640px,94vw);width:100%;box-shadow:0 18px 50px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(8,20,26,.55)}
+.dialog-body{padding:20px}
+.dialog-body h2{margin:0 0 4px;font-size:1.25rem}
+.dialog-body .sub{color:var(--muted);margin:0 0 14px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-grid .full{grid-column:1/-1}
+@media (max-width:560px){.form-grid{grid-template-columns:1fr}.asset{grid-template-columns:auto 1fr}.asset .actions{grid-column:2;justify-content:flex-start}}
+.form-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;margin-top:18px}
+.error-box{display:none;background:var(--danger-bg);border:1px solid var(--danger);color:var(--danger);border-radius:8px;padding:10px 12px;margin-top:12px}
+.error-box.show{display:block}
+.error-box ul{margin:4px 0 0;padding-left:18px}
+.detail-grid{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:start}
+@media (max-width:560px){.detail-grid{grid-template-columns:1fr}}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:.95rem}
+.kv dt{color:var(--muted);font-weight:600}
+.kv dd{margin:0;overflow-wrap:anywhere}
+.qr-box{background:#fff;border:1px solid var(--border);border-radius:10px;padding:10px;text-align:center;color:#111}
+.qr-box svg{display:block;margin:0 auto}
+.qr-box .code{font-family:ui-monospace,Consolas,monospace;font-weight:700;margin-top:6px;overflow-wrap:anywhere}
+.timeline{list-style:none;margin:10px 0 0;padding:0 0 0 14px;border-left:2px solid var(--border)}
+.timeline li{padding:6px 0 6px 10px;position:relative}
+.timeline .when{color:var(--muted);font-size:.82rem}
+.label-sheet{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin-top:14px}
+.label{border:1.5px dashed var(--muted);border-radius:10px;padding:12px;display:flex;gap:12px;align-items:center;background:#fff;color:#111}
+.label .qr-box{border:none;padding:0}
+.label h3{margin:0;font-size:.98rem;line-height:1.25}
+.label .meta{font-size:.8rem;color:#444;overflow-wrap:anywhere}
+.label .org{font-size:.72rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#0b6e6e}
+.label .warn-note{font-size:.72rem;color:#b3261e;font-weight:700}
+.label-select{margin-top:8px}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:var(--text);color:var(--bg);padding:11px 18px;border-radius:999px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:50;max-width:92vw;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%)}
+footer{color:var(--muted);font-size:.85rem;text-align:center;padding:10px 16px 30px}
+.hidden{display:none!important}
+.result-box{white-space:pre-wrap;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:12px;margin-top:12px;font-size:.92rem}
+video#cameraVideo{width:100%;border-radius:10px;background:#000}
+@media print{
+  header.top,footer,#toast,.no-print{display:none!important}
+  body{background:#fff;color:#000}
+  .wrap{max-width:none;padding:0}
+  .panel,.asset,.stat{box-shadow:none}
+  body.printing-labels .wrap>*{display:none!important}
+  body.printing-labels #view-labels{display:block!important;border:none;box-shadow:none;padding:0;margin:0}
+  body.printing-labels #view-labels .no-print{display:none!important}
+  .label-sheet{grid-template-columns:repeat(3,1fr);gap:10px}
+  .label{break-inside:avoid;border-color:#888}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <div class="brand">
+      <div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 3h8v8H3zM5 5v4h4V5zM13 3h8v8h-8zM15 5v4h4V5zM3 13h8v8H3zM5 15v4h4v-4zM13 13h3v3h-3zM18 13h3v3h-3zM13 18h3v3h-3zM18 18h3v3h-3zM16 16h2v2h-2z"/></svg></div>
+      <div>
+        <h1>AssetCheck</h1>
+        <p>QR tool &amp; asset checkout · OmniTrack by Omnica</p>
+      </div>
+    </div>
+    <nav class="tabs" aria-label="AssetCheck views">
+      <button type="button" data-view-btn="assets" aria-pressed="true">Assets</button>
+      <button type="button" data-view-btn="alerts" aria-pressed="false">Alerts <span class="badge hidden" id="alertBadge">0</span></button>
+      <button type="button" data-view-btn="labels" aria-pressed="false">QR labels</button>
+      <button type="button" data-view-btn="data" aria-pressed="false">Data &amp; settings</button>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="banner hidden" id="demoBanner" role="note">
+    <strong>Demo data:</strong> the starter tools, people, and locations below are fictional so you can try every workflow.
+    Replace them with your own registry in <em>Data &amp; settings</em> (import a CSV or clear the demo). Nothing leaves this browser.
+  </div>
+
+  <section class="stats" aria-label="Dashboard counts">
+    <div class="stat"><div class="num" id="statTotal">0</div><div class="lbl">Assets tracked</div></div>
+    <div class="stat"><div class="num" id="statAvailable">0</div><div class="lbl">Available now</div></div>
+    <div class="stat"><div class="num" id="statOut">0</div><div class="lbl">Checked out</div></div>
+    <div class="stat alert"><div class="num" id="statOverdue">0</div><div class="lbl">Overdue returns</div></div>
+    <div class="stat"><div class="num" id="statMaint">0</div><div class="lbl">In maintenance</div></div>
+    <div class="stat alert"><div class="num" id="statAlerts">0</div><div class="lbl">Open alerts</div></div>
+  </section>
+
+  <!-- ASSETS -->
+  <main id="view-assets">
+    <section class="panel" aria-labelledby="scanHeading">
+      <h2 id="scanHeading">Scan or enter a label code</h2>
+      <p class="sub">Point a phone camera at a printed AssetCheck label, or type/paste the code (for example <code>ASSETCHECK:AST-1001</code>). No scanner hardware needed.</p>
+      <form class="row" id="scanForm">
+        <div class="field grow">
+          <label for="scanInput">Label code or asset ID</label>
+          <input type="text" id="scanInput" placeholder="ASSETCHECK:AST-1001" autocomplete="off">
+        </div>
+        <button class="btn" type="submit">Find asset</button>
+        <button class="btn secondary" type="button" id="cameraBtn">Use camera</button>
+      </form>
+      <p class="sub hidden" id="scanError" role="alert"></p>
+    </section>
+
+    <section class="panel" aria-labelledby="registryHeading">
+      <h2 id="registryHeading">Asset registry</h2>
+      <p class="sub" id="resultCount" aria-live="polite"></p>
+      <div class="row">
+        <div class="field grow">
+          <label for="searchInput">Search</label>
+          <input type="search" id="searchInput" placeholder="Name, ID, serial, location, person…">
+        </div>
+        <div class="field">
+          <label for="categoryFilter">Category</label>
+          <select id="categoryFilter"><option value="">All categories</option></select>
+        </div>
+        <div class="field">
+          <label for="statusFilter">Status</label>
+          <select id="statusFilter">
+            <option value="">All statuses</option>
+            <option value="available">Available</option>
+            <option value="checked-out">Checked out</option>
+            <option value="maintenance">Maintenance</option>
+            <option value="lost">Lost</option>
+            <option value="retired">Retired</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="locationFilter">Location</label>
+          <select id="locationFilter"><option value="">All locations</option></select>
+        </div>
+        <div class="field">
+          <label for="sortSelect">Sort by</label>
+          <select id="sortSelect">
+            <option value="name">Name</option>
+            <option value="status">Status</option>
+            <option value="maintenance">Maintenance due</option>
+            <option value="location">Location</option>
+            <option value="id">Asset ID</option>
+          </select>
+        </div>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn" type="button" id="addAssetBtn">+ Add asset</button>
+        <button class="btn secondary" type="button" id="clearFiltersBtn">Clear filters</button>
+      </div>
+      <div class="asset-list" id="assetList"></div>
+      <div class="empty hidden" id="assetEmpty">
+        <strong>No assets match</strong>
+        <span id="assetEmptyText">Try clearing the search or filters — or add your first asset.</span>
+      </div>
+    </section>
+  </main>
+
+  <!-- ALERTS -->
+  <main id="view-alerts" class="hidden">
+    <section class="panel" aria-labelledby="alertsHeading">
+      <h2 id="alertsHeading">Alerts</h2>
+      <p class="sub">Overdue returns, returns due within 24 hours, and maintenance due within 14 days.
+      These are in-app alerts only — this local version does not send email or text messages.</p>
+      <div id="alertsList"></div>
+      <div class="empty hidden" id="alertsEmpty">
+        <strong>All clear</strong>
+        Nothing is overdue and no maintenance is coming due in the next 14 days.
+      </div>
+    </section>
+  </main>
+
+  <!-- LABELS -->
+  <main id="view-labels" class="hidden">
+    <section class="panel" aria-labelledby="labelsHeading">
+      <h2 id="labelsHeading" class="no-print">Printable QR labels</h2>
+      <p class="sub no-print">Tick assets here (or in the registry), then print the sheet and stick a label on each tool.
+      Each QR code encodes that asset's ID. Set a label base URL in <em>Data &amp; settings</em> if you host AssetCheck,
+      and the QR code will open straight to the asset instead.</p>
+      <div class="row no-print">
+        <button class="btn" type="button" id="printLabelsBtn">Print label sheet</button>
+        <button class="btn secondary" type="button" id="selectAllLabelsBtn">Select all</button>
+        <button class="btn secondary" type="button" id="clearLabelsBtn">Clear selection</button>
+        <span class="sub" id="labelCount" aria-live="polite" style="margin:0"></span>
+      </div>
+      <div class="label-sheet" id="labelSheet"></div>
+      <div class="empty hidden" id="labelEmpty">
+        <strong>No labels selected</strong>
+        Select at least one asset to build a label sheet.
+      </div>
+    </section>
+  </main>
+
+  <!-- DATA -->
+  <main id="view-data" class="hidden">
+    <section class="panel" aria-labelledby="settingsHeading">
+      <h2 id="settingsHeading">Settings</h2>
+      <p class="sub">Stored only in this browser, alongside your registry.</p>
+      <form id="settingsForm">
+        <div class="form-grid">
+          <div class="field">
+            <label for="orgNameInput">Organization name <span class="hint">(printed on labels)</span></label>
+            <input type="text" id="orgNameInput" placeholder="e.g. Rivera Plumbing Co.">
+          </div>
+          <div class="field">
+            <label for="labelBaseUrlInput">Label base URL <span class="hint">(optional)</span></label>
+            <input type="url" id="labelBaseUrlInput" placeholder="https://tools.example.com/assetcheck/">
+            <span class="hint">If set, QR codes encode this URL plus <code>#asset=ID</code> (or use <code>{id}</code> in the URL). A label QR holds up to 84 characters, so a normal hosted URL fits.</span>
+          </div>
+        </div>
+        <div class="form-actions"><button class="btn" type="submit">Save settings</button></div>
+      </form>
+    </section>
+
+    <section class="panel" aria-labelledby="dataHeading">
+      <h2 id="dataHeading">Import, export &amp; backup</h2>
+      <p class="sub">Your data lives in this browser's local storage. Export regularly — a CSV for spreadsheets,
+      or a JSON backup you can re-import to restore everything (assets, checkouts, and audit history).</p>
+      <div class="row">
+        <button class="btn secondary" type="button" id="exportAssetsBtn">Export assets CSV</button>
+        <button class="btn secondary" type="button" id="exportCheckoutsBtn">Export checkout history CSV</button>
+        <button class="btn secondary" type="button" id="exportJsonBtn">Export full backup (JSON)</button>
+        <button class="btn secondary" type="button" id="templateBtn">Download CSV template</button>
+      </div>
+      <div class="form-grid" style="margin-top:16px">
+        <div class="field">
+          <label for="importCsvInput">Import assets CSV</label>
+          <input type="file" id="importCsvInput" accept=".csv,text/csv">
+          <span class="hint">Columns: id, name, category, serial, location, status, condition, maintenance_due, notes. Existing IDs are updated; new IDs are added.</span>
+        </div>
+        <div class="field">
+          <label for="importJsonInput">Restore backup (JSON)</label>
+          <input type="file" id="importJsonInput" accept=".json,application/json">
+          <span class="hint">Replaces the current registry with the backup's contents.</span>
+        </div>
+      </div>
+      <div class="result-box hidden" id="importResult" role="status"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="dangerHeading">
+      <h2 id="dangerHeading">Start over</h2>
+      <p class="sub">Resetting replaces everything in this browser. Export a backup first if you need the current data.</p>
+      <div class="row">
+        <button class="btn secondary" type="button" id="resetDemoBtn">Restore fictional demo data</button>
+        <button class="btn danger" type="button" id="clearAllBtn">Clear everything (empty registry)</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<footer>AssetCheck · OmniTrack by Omnica · Local-first demo build — data stays in your browser. Pricing hypothesis: 14-day free pilot, then $49/month per location (see docs).</footer>
+
+<!-- Add / edit asset -->
+<dialog id="assetDialog" aria-labelledby="assetDialogTitle">
+  <form method="dialog" id="assetForm" novalidate>
+    <div class="dialog-body">
+      <h2 id="assetDialogTitle">Add asset</h2>
+      <p class="sub">The asset ID is printed on the QR label, so it cannot change after creation.</p>
+      <div class="form-grid">
+        <div class="field"><label for="fAssetId">Asset ID</label><input type="text" id="fAssetId" placeholder="Auto (AST-1013)"></div>
+        <div class="field"><label for="fName">Name *</label><input type="text" id="fName" required placeholder="Cordless drill driver"></div>
+        <div class="field"><label for="fCategory">Category *</label><input type="text" id="fCategory" list="categoryList" required placeholder="Power tools"><datalist id="categoryList"></datalist></div>
+        <div class="field"><label for="fSerial">Serial number</label><input type="text" id="fSerial" placeholder="SN-000000"></div>
+        <div class="field"><label for="fLocation">Home location</label><input type="text" id="fLocation" list="locationList" placeholder="Tool crib"><datalist id="locationList"></datalist></div>
+        <div class="field"><label for="fStatus">Status</label>
+          <select id="fStatus">
+            <option value="available">Available</option>
+            <option value="maintenance">Maintenance</option>
+            <option value="lost">Lost</option>
+            <option value="retired">Retired</option>
+          </select>
+          <span class="hint">“Checked out” is set by the check-out flow, not by hand.</span>
+        </div>
+        <div class="field"><label for="fCondition">Condition</label>
+          <select id="fCondition">
+            <option value="excellent">Excellent</option>
+            <option value="good" selected>Good</option>
+            <option value="fair">Fair</option>
+            <option value="needs-repair">Needs repair</option>
+          </select>
+        </div>
+        <div class="field"><label for="fMaintenanceDue">Maintenance due</label><input type="date" id="fMaintenanceDue"></div>
+        <div class="field full"><label for="fNotes">Notes</label><textarea id="fNotes" placeholder="Charger in bin 4, blade replaced in March…"></textarea></div>
+      </div>
+      <div class="error-box" id="assetFormError" role="alert"></div>
+      <div class="form-actions">
+        <button class="btn secondary" type="button" data-close-dialog>Cancel</button>
+        <button class="btn" type="submit" id="assetFormSubmit">Save asset</button>
+      </div>
+    </div>
+  </form>
+</dialog>
+
+<!-- Check out -->
+<dialog id="checkoutDialog" aria-labelledby="checkoutTitle">
+  <form method="dialog" id="checkoutForm" novalidate>
+    <div class="dialog-body">
+      <h2 id="checkoutTitle">Check out</h2>
+      <p class="sub" id="checkoutAssetName"></p>
+      <div class="form-grid">
+        <div class="field full"><label for="coPerson">Who is taking it? *</label><input type="text" id="coPerson" list="personList" required placeholder="Full name"><datalist id="personList"></datalist></div>
+        <div class="field"><label for="coDue">Due back *</label><input type="datetime-local" id="coDue" required></div>
+        <div class="field"><label for="coCondition">Condition going out</label>
+          <select id="coCondition">
+            <option value="excellent">Excellent</option><option value="good">Good</option>
+            <option value="fair">Fair</option><option value="needs-repair">Needs repair</option>
+          </select>
+        </div>
+        <div class="field full"><label for="coNotes">Notes</label><textarea id="coNotes" placeholder="Job site, accessories included, existing scuffs…"></textarea></div>
+      </div>
+      <div class="error-box" id="checkoutError" role="alert"></div>
+      <div class="form-actions">
+        <button class="btn secondary" type="button" data-close-dialog>Cancel</button>
+        <button class="btn" type="submit">Check out</button>
+      </div>
+    </div>
+  </form>
+</dialog>
+
+<!-- Check in -->
+<dialog id="checkinDialog" aria-labelledby="checkinTitle">
+  <form method="dialog" id="checkinForm" novalidate>
+    <div class="dialog-body">
+      <h2 id="checkinTitle">Check in</h2>
+      <p class="sub" id="checkinAssetName"></p>
+      <div class="form-grid">
+        <div class="field"><label for="ciCondition">Condition coming back</label>
+          <select id="ciCondition">
+            <option value="excellent">Excellent</option><option value="good">Good</option>
+            <option value="fair">Fair</option><option value="needs-repair">Needs repair</option>
+          </select>
+        </div>
+        <div class="field"><label for="ciDestination">Send it to</label>
+          <select id="ciDestination">
+            <option value="available">Available (back in service)</option>
+            <option value="maintenance">Maintenance</option>
+          </select>
+        </div>
+        <div class="field full"><label for="ciLocation">Returned to location</label><input type="text" id="ciLocation" list="locationList" placeholder="Leave blank to keep home location"></div>
+        <div class="field full"><label for="ciNotes">Notes</label><textarea id="ciNotes" placeholder="Damage, missing accessories, cleaning needed…"></textarea></div>
+      </div>
+      <div class="error-box" id="checkinError" role="alert"></div>
+      <div class="form-actions">
+        <button class="btn secondary" type="button" data-close-dialog>Cancel</button>
+        <button class="btn" type="submit">Check in</button>
+      </div>
+    </div>
+  </form>
+</dialog>
+
+<!-- Detail -->
+<dialog id="detailDialog" aria-labelledby="detailTitle">
+  <div class="dialog-body">
+    <h2 id="detailTitle">Asset</h2>
+    <p class="sub" id="detailSub"></p>
+    <div class="detail-grid">
+      <dl class="kv" id="detailKv"></dl>
+      <div class="qr-box" id="detailQr"></div>
+    </div>
+    <div id="detailCheckout"></div>
+    <h3 style="margin:18px 0 0">Audit history</h3>
+    <ul class="timeline" id="detailAudit"></ul>
+    <div class="form-actions" id="detailActions"></div>
+  </div>
+</dialog>
+
+<!-- Camera -->
+<dialog id="cameraDialog" aria-labelledby="cameraTitle">
+  <div class="dialog-body">
+    <h2 id="cameraTitle">Scan a label</h2>
+    <p class="sub" id="cameraMsg">Point the camera at an AssetCheck QR label.</p>
+    <video id="cameraVideo" playsinline muted></video>
+    <div class="form-actions">
+      <button class="btn secondary" type="button" id="closeCameraBtn">Close camera</button>
+    </div>
+  </div>
+</dialog>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<noscript><p style="text-align:center;padding:20px">AssetCheck needs JavaScript enabled to run the registry.</p></noscript>
+<script id="assetcheck-core">
+"use strict";
+/* AssetCheck core logic — pure, DOM-free, unit-testable in Node.
+   Includes a self-contained QR encoder written for this product
+   (ISO/IEC 18004, Version 3, error-correction level M, byte mode).
+   No third-party code is vendored. */
+(function (global) {
+  var STATUSES = ["available", "checked-out", "maintenance", "lost", "retired"];
+  var CONDITIONS = ["excellent", "good", "fair", "needs-repair"];
+  var CATEGORIES = ["Power tools", "Hand tools", "Ladders & access", "Test equipment",
+    "Clinical equipment", "IT & office", "Cleaning", "Safety", "Vehicles & trailers", "Other"];
+  var QR_MAX_BYTES = 84; // Version 5-M byte-mode capacity (Version 3-M up to 42)
+
+  function clone(x) { return JSON.parse(JSON.stringify(x)); }
+  function trim(v) { return v == null ? "" : String(v).trim(); }
+  function isDateOnly(s) { return /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(Date.parse(s + "T12:00:00")); }
+  function todayKey(now) {
+    var d = now ? new Date(now) : new Date();
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+  function addDaysKey(base, days) {
+    var d = new Date(base); d.setDate(d.getDate() + days); return todayKey(d);
+  }
+  function emptyState() {
+    return { version: 1, settings: { orgName: "", labelBaseUrl: "" },
+      assets: [], checkouts: [], audit: [], seq: { asset: 1000, checkout: 1, audit: 1 } };
+  }
+  function nextId(state, kind, prefix) {
+    var n = state.seq[kind]++;
+    return prefix + n;
+  }
+  function nextAssetId(state) {
+    var max = 1000;
+    state.assets.forEach(function (a) {
+      var m = /^AST-(\d+)$/i.exec(a.id || "");
+      if (m) max = Math.max(max, parseInt(m[1], 10));
+    });
+    var n = Math.max(state.seq.asset || 1000, max);
+    var id;
+    do { n++; id = "AST-" + n; } while (findAsset(state, id));
+    state.seq.asset = n;
+    return id;
+  }
+  function findAsset(state, id) {
+    var key = trim(id).toLowerCase();
+    for (var i = 0; i < state.assets.length; i++)
+      if (String(state.assets[i].id).toLowerCase() === key) return state.assets[i];
+    return null;
+  }
+  function activeCheckoutFor(state, assetId) {
+    for (var i = 0; i < state.checkouts.length; i++) {
+      var c = state.checkouts[i];
+      if (c.assetId === assetId && !c.returnedAt) return c;
+    }
+    return null;
+  }
+  function audit(state, asset, type, actor, detail, at) {
+    state.audit.push({ id: nextId(state, "audit", "AUD-"), assetId: asset.id,
+      assetName: asset.name, type: type, actor: trim(actor), detail: trim(detail),
+      at: at || new Date().toISOString() });
+  }
+
+  function validateAssetInput(state, input, existingId) {
+    var errors = [], warnings = [];
+    var name = trim(input.name), category = trim(input.category) || "Other";
+    var status = trim(input.status) || "available";
+    var condition = trim(input.condition) || "good";
+    var maintenanceDue = trim(input.maintenanceDue);
+    var id = trim(input.id);
+    if (!name) errors.push("Name is required.");
+    if (STATUSES.indexOf(status) < 0) errors.push("Status must be one of: " + STATUSES.join(", ") + ".");
+    if (status === "checked-out" && !existingId)
+      errors.push("A new asset cannot start as checked out — add it as available, then use Check out.");
+    if (CONDITIONS.indexOf(condition) < 0) errors.push("Condition must be one of: " + CONDITIONS.join(", ") + ".");
+    if (maintenanceDue && !isDateOnly(maintenanceDue))
+      errors.push("Maintenance due must be a date (YYYY-MM-DD).");
+    if (id) {
+      if (!/^[A-Za-z0-9][A-Za-z0-9._-]{1,31}$/.test(id))
+        errors.push("Asset ID must be 2–32 characters: letters, numbers, dot, dash, or underscore.");
+      var clash = findAsset(state, id);
+      if (clash && clash.id !== existingId) errors.push("Asset ID " + id + " is already used by “" + clash.name + "”.");
+    }
+    var serial = trim(input.serial);
+    if (serial) {
+      var dup = state.assets.filter(function (a) {
+        return a.id !== existingId && trim(a.serial).toLowerCase() === serial.toLowerCase();
+      });
+      if (dup.length) warnings.push("Serial " + serial + " is also on " + dup.map(function (a) { return a.id; }).join(", ") + " — saved anyway; check for a duplicate entry.");
+    }
+    return { errors: errors, warnings: warnings,
+      value: { id: id, name: name, category: category, serial: serial,
+        location: trim(input.location), status: status, condition: condition,
+        maintenanceDue: maintenanceDue, notes: trim(input.notes) } };
+  }
+
+  function addAsset(state, input, opts) {
+    opts = opts || {};
+    var v = validateAssetInput(state, input || {}, null);
+    if (v.errors.length) return { ok: false, errors: v.errors, warnings: v.warnings };
+    var at = opts.at || new Date().toISOString();
+    var asset = Object.assign({}, v.value, {
+      id: v.value.id || nextAssetId(state), demo: !!opts.demo,
+      createdAt: at, updatedAt: at });
+    state.assets.push(asset);
+    audit(state, asset, "created", opts.actor || "", "Added to registry" + (asset.location ? " at " + asset.location : ""), at);
+    return { ok: true, asset: asset, warnings: v.warnings };
+  }
+
+  function updateAsset(state, id, input, opts) {
+    opts = opts || {};
+    var asset = findAsset(state, id);
+    if (!asset) return { ok: false, errors: ["Asset " + id + " was not found."] };
+    var merged = Object.assign({}, asset, input || {}, { id: asset.id });
+    if (input && trim(input.id) && trim(input.id) !== asset.id)
+      return { ok: false, errors: ["Asset ID cannot change — printed QR labels encode it. Retire this asset and add a new one instead."] };
+    var active = activeCheckoutFor(state, asset.id);
+    if (active && merged.status !== "checked-out")
+      return { ok: false, errors: ["This asset is checked out to " + active.person + ". Check it in before changing its status."] };
+    if (!active && merged.status === "checked-out")
+      return { ok: false, errors: ["Use Check out to mark an asset checked out, so who/when/due-back is recorded."] };
+    var v = validateAssetInput(state, merged, asset.id);
+    if (v.errors.length) return { ok: false, errors: v.errors, warnings: v.warnings };
+    var changes = [];
+    ["name", "category", "serial", "location", "status", "condition", "maintenanceDue", "notes"].forEach(function (k) {
+      if (asset[k] !== v.value[k]) changes.push(k + ": “" + (asset[k] || "—") + "” → “" + (v.value[k] || "—") + "”");
+    });
+    Object.assign(asset, v.value, { updatedAt: opts.at || new Date().toISOString() });
+    if (changes.length) audit(state, asset, "updated", opts.actor || "", changes.join("; "), opts.at);
+    return { ok: true, asset: asset, warnings: v.warnings, changes: changes };
+  }
+
+  function deleteAsset(state, id, opts) {
+    opts = opts || {};
+    var asset = findAsset(state, id);
+    if (!asset) return { ok: false, errors: ["Asset " + id + " was not found."] };
+    var active = activeCheckoutFor(state, asset.id);
+    if (active) return { ok: false, errors: ["This asset is checked out to " + active.person + ". Check it in before deleting it."] };
+    audit(state, asset, "deleted", opts.actor || "", "Removed from registry", opts.at);
+    state.assets = state.assets.filter(function (a) { return a.id !== asset.id; });
+    return { ok: true };
+  }
+
+  function checkoutAsset(state, assetId, input, opts) {
+    opts = opts || {}; input = input || {};
+    var asset = findAsset(state, assetId);
+    if (!asset) return { ok: false, errors: ["Asset " + assetId + " was not found."] };
+    var errors = [];
+    if (asset.status !== "available")
+      errors.push("“" + asset.name + "” is " + asset.status.replace("-", " ") + " and cannot be checked out.");
+    var person = trim(input.person);
+    if (!person) errors.push("Who is taking it is required.");
+    var at = opts.at || new Date().toISOString();
+    var due = trim(input.dueBack);
+    if (!due || isNaN(Date.parse(due))) errors.push("A valid due-back date/time is required.");
+    else if (Date.parse(due) <= Date.parse(at)) errors.push("Due back must be after the check-out time.");
+    var condition = trim(input.condition) || asset.condition;
+    if (CONDITIONS.indexOf(condition) < 0) errors.push("Condition must be one of: " + CONDITIONS.join(", ") + ".");
+    if (errors.length) return { ok: false, errors: errors };
+    var checkout = { id: nextId(state, "checkout", "CO-"), assetId: asset.id,
+      person: person, checkedOutAt: at, dueBack: new Date(due).toISOString(),
+      returnedAt: "", conditionOut: condition, conditionIn: "",
+      notesOut: trim(input.notes), notesIn: "" };
+    state.checkouts.push(checkout);
+    asset.status = "checked-out"; asset.condition = condition; asset.updatedAt = at;
+    audit(state, asset, "checked-out", person,
+      "Due back " + checkout.dueBack + (checkout.notesOut ? " — " + checkout.notesOut : ""), at);
+    return { ok: true, checkout: checkout, asset: asset };
+  }
+
+  function checkinAsset(state, assetId, input, opts) {
+    opts = opts || {}; input = input || {};
+    var asset = findAsset(state, assetId);
+    if (!asset) return { ok: false, errors: ["Asset " + assetId + " was not found."] };
+    var active = activeCheckoutFor(state, asset.id);
+    if (!active) return { ok: false, errors: ["“" + asset.name + "” is not checked out, so it cannot be checked in."] };
+    var errors = [];
+    var at = opts.at || new Date().toISOString();
+    if (Date.parse(at) < Date.parse(active.checkedOutAt))
+      errors.push("Return time cannot be before the check-out time.");
+    var condition = trim(input.condition) || asset.condition;
+    if (CONDITIONS.indexOf(condition) < 0) errors.push("Condition must be one of: " + CONDITIONS.join(", ") + ".");
+    var destination = trim(input.destination) || "available";
+    if (["available", "maintenance"].indexOf(destination) < 0)
+      errors.push("Returned assets go to Available or Maintenance.");
+    if (errors.length) return { ok: false, errors: errors };
+    active.returnedAt = at; active.conditionIn = condition; active.notesIn = trim(input.notes);
+    asset.status = destination; asset.condition = condition; asset.updatedAt = at;
+    if (trim(input.location)) asset.location = trim(input.location);
+    var late = Date.parse(at) > Date.parse(active.dueBack);
+    audit(state, asset, "checked-in", active.person,
+      "Returned" + (late ? " late" : " on time") + ", condition " + condition +
+      (destination === "maintenance" ? ", sent to maintenance" : "") +
+      (active.notesIn ? " — " + active.notesIn : ""), at);
+    return { ok: true, checkout: active, asset: asset, late: late };
+  }
+
+  function overdueCheckouts(state, now) {
+    var t = now ? Date.parse(now) : Date.now();
+    return state.checkouts.filter(function (c) { return !c.returnedAt && Date.parse(c.dueBack) < t; })
+      .map(function (c) {
+        var asset = findAsset(state, c.assetId);
+        return Object.assign({}, c, { assetName: asset ? asset.name : c.assetId,
+          hoursOverdue: Math.floor((t - Date.parse(c.dueBack)) / 3600000) });
+      }).sort(function (a, b) { return Date.parse(a.dueBack) - Date.parse(b.dueBack); });
+  }
+
+  function alerts(state, now) {
+    var t = now ? Date.parse(now) : Date.now();
+    var today = todayKey(now), soonKey = addDaysKey(now || new Date(), 14);
+    var list = [];
+    overdueCheckouts(state, now).forEach(function (c) {
+      list.push({ kind: "overdue", severity: "critical", assetId: c.assetId, assetName: c.assetName,
+        person: c.person, at: c.dueBack,
+        message: "Overdue return — with " + c.person + ", was due " + c.dueBack });
+    });
+    state.checkouts.forEach(function (c) {
+      if (!c.returnedAt && Date.parse(c.dueBack) >= t && Date.parse(c.dueBack) - t <= 24 * 3600000) {
+        var a = findAsset(state, c.assetId);
+        list.push({ kind: "due-soon", severity: "warning", assetId: c.assetId,
+          assetName: a ? a.name : c.assetId, person: c.person, at: c.dueBack,
+          message: "Due back within 24 hours — with " + c.person });
+      }
+    });
+    state.assets.forEach(function (a) {
+      if (!a.maintenanceDue || a.status === "retired") return;
+      if (a.maintenanceDue < today)
+        list.push({ kind: "maintenance-overdue", severity: "critical", assetId: a.id, assetName: a.name,
+          at: a.maintenanceDue, message: "Maintenance overdue since " + a.maintenanceDue });
+      else if (a.maintenanceDue <= soonKey)
+        list.push({ kind: "maintenance-soon", severity: "warning", assetId: a.id, assetName: a.name,
+          at: a.maintenanceDue, message: "Maintenance due " + a.maintenanceDue });
+    });
+    var rank = { "overdue": 0, "maintenance-overdue": 1, "due-soon": 2, "maintenance-soon": 3 };
+    return list.sort(function (x, y) {
+      return rank[x.kind] - rank[y.kind] || String(x.at).localeCompare(String(y.at));
+    });
+  }
+
+  function dashboard(state, now) {
+    var by = { total: state.assets.length, available: 0, checkedOut: 0, maintenance: 0, lost: 0, retired: 0 };
+    state.assets.forEach(function (a) {
+      if (a.status === "available") by.available++;
+      else if (a.status === "checked-out") by.checkedOut++;
+      else if (a.status === "maintenance") by.maintenance++;
+      else if (a.status === "lost") by.lost++;
+      else if (a.status === "retired") by.retired++;
+    });
+    by.overdue = overdueCheckouts(state, now).length;
+    by.alerts = alerts(state, now).length;
+    return by;
+  }
+
+  function filterAssets(state, filters) {
+    filters = filters || {};
+    var q = trim(filters.query).toLowerCase();
+    var out = state.assets.filter(function (a) {
+      if (filters.category && a.category !== filters.category) return false;
+      if (filters.status && a.status !== filters.status) return false;
+      if (filters.location && a.location !== filters.location) return false;
+      if (!q) return true;
+      var active = activeCheckoutFor(state, a.id);
+      var hay = [a.id, a.name, a.category, a.serial, a.location, a.status, a.condition, a.notes,
+        active ? active.person : ""].join(" ").toLowerCase();
+      return q.split(/\s+/).every(function (word) { return hay.indexOf(word) >= 0; });
+    });
+    var sort = filters.sort || "name";
+    out.sort(function (a, b) {
+      if (sort === "maintenance") {
+        if (!a.maintenanceDue && !b.maintenanceDue) return a.name.localeCompare(b.name);
+        if (!a.maintenanceDue) return 1;
+        if (!b.maintenanceDue) return -1;
+        return a.maintenanceDue.localeCompare(b.maintenanceDue);
+      }
+      if (sort === "status") return a.status.localeCompare(b.status) || a.name.localeCompare(b.name);
+      if (sort === "location") return (a.location || "").localeCompare(b.location || "") || a.name.localeCompare(b.name);
+      if (sort === "id") return a.id.localeCompare(b.id, undefined, { numeric: true });
+      return a.name.localeCompare(b.name);
+    });
+    return out;
+  }
+
+  function auditFor(state, assetId) {
+    return state.audit.filter(function (e) { return e.assetId === assetId; })
+      .slice().sort(function (a, b) { return Date.parse(b.at) - Date.parse(a.at); });
+  }
+  function checkoutsFor(state, assetId) {
+    return state.checkouts.filter(function (c) { return c.assetId === assetId; })
+      .slice().sort(function (a, b) { return Date.parse(b.checkedOutAt) - Date.parse(a.checkedOutAt); });
+  }
+  function knownPeople(state) {
+    var seen = {}, out = [];
+    state.checkouts.forEach(function (c) {
+      if (c.person && !seen[c.person.toLowerCase()]) { seen[c.person.toLowerCase()] = 1; out.push(c.person); }
+    });
+    return out.sort();
+  }
+
+  /* ---------- CSV ---------- */
+  function csvEscape(v) {
+    var s = v == null ? "" : String(v);
+    return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+  function toCSV(headers, rows) {
+    return [headers.join(",")].concat(rows.map(function (r) {
+      return r.map(csvEscape).join(",");
+    })).join("\r\n") + "\r\n";
+  }
+  function parseCSV(text) {
+    var rows = [], row = [], field = "", inQuotes = false, i, ch;
+    var src = String(text == null ? "" : text).replace(/^\uFEFF/, "");
+    for (i = 0; i < src.length; i++) {
+      ch = src[i];
+      if (inQuotes) {
+        if (ch === '"') {
+          if (src[i + 1] === '"') { field += '"'; i++; }
+          else inQuotes = false;
+        } else field += ch;
+      } else if (ch === '"') inQuotes = true;
+      else if (ch === ",") { row.push(field); field = ""; }
+      else if (ch === "\n" || ch === "\r") {
+        if (ch === "\r" && src[i + 1] === "\n") i++;
+        row.push(field); field = "";
+        if (row.length > 1 || trim(row[0])) rows.push(row);
+        row = [];
+      } else field += ch;
+    }
+    if (inQuotes) throw new Error("CSV has an unterminated quoted field.");
+    row.push(field);
+    if (row.length > 1 || trim(row[0])) rows.push(row);
+    return rows;
+  }
+  var ASSET_CSV_HEADERS = ["id", "name", "category", "serial", "location", "status", "condition", "maintenance_due", "notes"];
+  function assetsToCSV(state) {
+    return toCSV(ASSET_CSV_HEADERS, state.assets.map(function (a) {
+      return [a.id, a.name, a.category, a.serial, a.location, a.status, a.condition, a.maintenanceDue, a.notes];
+    }));
+  }
+  function checkoutsToCSV(state) {
+    return toCSV(["checkout_id", "asset_id", "asset_name", "person", "checked_out_at", "due_back",
+      "returned_at", "condition_out", "condition_in", "notes_out", "notes_in"],
+      state.checkouts.map(function (c) {
+        var a = findAsset(state, c.assetId);
+        return [c.id, c.assetId, a ? a.name : "", c.person, c.checkedOutAt, c.dueBack,
+          c.returnedAt, c.conditionOut, c.conditionIn, c.notesOut, c.notesIn];
+      }));
+  }
+  function normalizeImportedDate(s) {
+    s = trim(s);
+    if (!s) return "";
+    if (isDateOnly(s)) return s;
+    var m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(s);
+    if (m) {
+      var key = m[3] + "-" + m[1].padStart(2, "0") + "-" + m[2].padStart(2, "0");
+      if (isDateOnly(key)) return key;
+    }
+    return null;
+  }
+  function importAssetsCSV(state, text, opts) {
+    opts = opts || {};
+    var rows;
+    try { rows = parseCSV(text); } catch (e) { return { ok: false, added: 0, updated: 0, errors: [e.message], warnings: [] }; }
+    if (!rows.length) return { ok: false, added: 0, updated: 0, errors: ["The CSV file is empty."], warnings: [] };
+    var header = rows[0].map(function (h) { return trim(h).toLowerCase().replace(/[\s-]+/g, "_"); });
+    var alias = { maintenance_due: "maintenanceDue", maintenancedue: "maintenanceDue", asset_id: "id" };
+    var col = {};
+    header.forEach(function (h, i) { col[alias[h] || h] = i; });
+    if (col.name == null)
+      return { ok: false, added: 0, updated: 0, errors: ["CSV needs a header row with at least a “name” column. Expected: " + ASSET_CSV_HEADERS.join(", ")], warnings: [] };
+    var result = { ok: true, added: 0, updated: 0, errors: [], warnings: [] };
+    for (var r = 1; r < rows.length; r++) {
+      var get = function (key) { return col[key] == null ? "" : trim(rows[r][col[key]]); };
+      var line = r + 1;
+      var due = normalizeImportedDate(get("maintenanceDue"));
+      if (due === null) { result.errors.push("Line " + line + ": maintenance_due “" + get("maintenanceDue") + "” is not a recognizable date; row skipped."); continue; }
+      var input = { id: get("id"), name: get("name"), category: get("category") || "Other",
+        serial: get("serial"), location: get("location"),
+        status: (get("status") || "available").toLowerCase().replace(/\s+/g, "-"),
+        condition: (get("condition") || "good").toLowerCase().replace(/\s+/g, "-"),
+        maintenanceDue: due, notes: get("notes") };
+      var existing = input.id ? findAsset(state, input.id) : null;
+      if (input.status === "checked-out") {
+        if (existing && activeCheckoutFor(state, existing.id)) {
+          /* keep the live checkout; status stays checked-out */
+        } else {
+          result.warnings.push("Line " + line + " (" + (input.id || input.name) + "): status “checked-out” imported as available — use Check out so who/when/due-back is recorded.");
+          input.status = "available";
+        }
+      }
+      if (existing && activeCheckoutFor(state, existing.id) && input.status !== "checked-out") {
+        result.warnings.push("Line " + line + " (" + existing.id + "): asset is checked out, so its status was left as checked-out.");
+        input.status = "checked-out";
+      }
+      var res = existing ? updateAsset(state, existing.id, input, opts) : addAsset(state, input, opts);
+      if (!res.ok) result.errors.push("Line " + line + ": " + res.errors.join(" "));
+      else {
+        if (existing) result.updated++; else result.added++;
+        (res.warnings || []).forEach(function (w) { result.warnings.push("Line " + line + ": " + w); });
+      }
+    }
+    result.ok = result.errors.length === 0;
+    return result;
+  }
+
+  /* ---------- Label codes ---------- */
+  function qrPayloadForAsset(asset, baseUrl) {
+    var base = trim(baseUrl);
+    if (!base) return "ASSETCHECK:" + asset.id;
+    if (base.indexOf("{id}") >= 0) return base.split("{id}").join(encodeURIComponent(asset.id));
+    return base.replace(/\/+$/, "") + "/#asset=" + encodeURIComponent(asset.id);
+  }
+  function parseAssetCode(text) {
+    var s = trim(text);
+    if (!s) return "";
+    var m = /[#?&]asset=([^&#\s]+)/i.exec(s);
+    if (m) return decodeURIComponent(m[1]);
+    m = /^assetcheck:(?:\/\/)?(.+)$/i.exec(s);
+    if (m) return trim(m[1]);
+    return s;
+  }
+
+  /* ---------- QR encoder: ECC level M, byte mode ----------
+     Auto-selects Version 3 (29x29, 44 data + 26 ECC codewords, 1 block,
+     payloads up to 42 bytes) or Version 5 (37x37, 86 data + 2x24 ECC
+     codewords in 2 interleaved blocks, payloads up to 84 bytes — enough
+     for a hosted label URL). Both use 7 remainder bits. */
+  var GF_EXP = new Array(512), GF_LOG = new Array(256);
+  (function () {
+    var x = 1;
+    for (var i = 0; i < 255; i++) { GF_EXP[i] = x; GF_LOG[x] = i; x <<= 1; if (x & 0x100) x ^= 0x11d; }
+    for (var j = 255; j < 512; j++) GF_EXP[j] = GF_EXP[j - 255];
+  })();
+  function gfMul(a, b) { return a && b ? GF_EXP[GF_LOG[a] + GF_LOG[b]] : 0; }
+  function rsGenerator(degree) {
+    var poly = [1];
+    for (var i = 0; i < degree; i++) {
+      var next = new Array(poly.length + 1).fill(0);
+      for (var j = 0; j < poly.length; j++) {
+        next[j] ^= gfMul(poly[j], GF_EXP[i]);       // multiply by alpha^i
+        next[j + 1] ^= poly[j];                     // multiply by x
+      }
+      poly = next;
+    }
+    return poly; // coefficients, lowest degree first; leading coeff last
+  }
+  function rsRemainder(data, degree) {
+    var gen = rsGenerator(degree); // length degree+1, gen[degree] = 1
+    var rem = new Array(degree).fill(0);
+    data.forEach(function (byte) {
+      var factor = byte ^ rem[degree - 1];
+      for (var i = degree - 1; i > 0; i--) rem[i] = rem[i - 1] ^ gfMul(gen[i], factor);
+      rem[0] = gfMul(gen[0], factor);
+    });
+    return rem.slice().reverse(); // highest degree first, as transmitted
+  }
+  function utf8Bytes(str) {
+    var out = [];
+    for (var i = 0; i < str.length; i++) {
+      var cp = str.codePointAt(i);
+      if (cp > 0xffff) i++;
+      if (cp < 0x80) out.push(cp);
+      else if (cp < 0x800) out.push(0xc0 | (cp >> 6), 0x80 | (cp & 0x3f));
+      else if (cp < 0x10000) out.push(0xe0 | (cp >> 12), 0x80 | ((cp >> 6) & 0x3f), 0x80 | (cp & 0x3f));
+      else out.push(0xf0 | (cp >> 18), 0x80 | ((cp >> 12) & 0x3f), 0x80 | ((cp >> 6) & 0x3f), 0x80 | (cp & 0x3f));
+    }
+    return out;
+  }
+  function qrDataCodewords(bytes, dataCapacity) {
+    var bits = [];
+    function push(val, len) { for (var i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1); }
+    push(0x4, 4);            // byte mode indicator 0100
+    push(bytes.length, 8);   // length (versions 1-9)
+    bytes.forEach(function (b) { push(b, 8); });
+    var capacity = dataCapacity * 8;
+    for (var t = Math.min(4, capacity - bits.length); t > 0; t--) bits.push(0);
+    while (bits.length % 8) bits.push(0);
+    var pads = [0xec, 0x11], p = 0;
+    while (bits.length < capacity) { push(pads[p % 2], 8); p++; }
+    var codewords = [];
+    for (var i = 0; i < bits.length; i += 8) {
+      var v = 0;
+      for (var j = 0; j < 8; j++) v = (v << 1) | bits[i + j];
+      codewords.push(v);
+    }
+    return codewords;
+  }
+  var MASK_FNS = [
+    function (r, c) { return (r + c) % 2 === 0; },
+    function (r) { return r % 2 === 0; },
+    function (r, c) { return c % 3 === 0; },
+    function (r, c) { return (r + c) % 3 === 0; },
+    function (r, c) { return (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0; },
+    function (r, c) { var p = r * c; return p % 2 + p % 3 === 0; },
+    function (r, c) { var p = r * c; return (p % 2 + p % 3) % 2 === 0; },
+    function (r, c) { return ((r + c) % 2 + (r * c) % 3) % 2 === 0; }
+  ];
+  function formatBits(mask) {
+    var data = (0 << 3) | mask; // ECC level M format indicator = 00
+    var rem = data;
+    for (var i = 0; i < 10; i++) rem = (rem << 1) ^ ((rem >> 9) * 0x537);
+    return ((data << 10) | rem) ^ 0x5412;
+  }
+  function buildMatrix(codewords, mask, size) {
+    var modules = [], isFunction = [];
+    for (var y = 0; y < size; y++) {
+      modules.push(new Array(size).fill(false));
+      isFunction.push(new Array(size).fill(false));
+    }
+    function setFn(x, yy, dark) {
+      if (x >= 0 && x < size && yy >= 0 && yy < size) { modules[yy][x] = !!dark; isFunction[yy][x] = true; }
+    }
+    var i;
+    for (i = 0; i < size; i++) { setFn(6, i, i % 2 === 0); setFn(i, 6, i % 2 === 0); } // timing
+    [[3, 3], [size - 4, 3], [3, size - 4]].forEach(function (center) { // finders + separators
+      for (var dy = -4; dy <= 4; dy++) for (var dx = -4; dx <= 4; dx++) {
+        var dist = Math.max(Math.abs(dx), Math.abs(dy));
+        setFn(center[0] + dx, center[1] + dy, dist !== 2 && dist !== 4);
+      }
+    });
+    var align = size - 7; // single alignment pattern: (22,22) for V3, (30,30) for V5
+    for (var ay = -2; ay <= 2; ay++) for (var ax = -2; ax <= 2; ax++)
+      setFn(align + ax, align + ay, Math.max(Math.abs(ax), Math.abs(ay)) !== 1);
+    function drawFormat(m) {
+      var bits = formatBits(m);
+      function bit(k) { return ((bits >>> k) & 1) !== 0; }
+      for (var k = 0; k <= 5; k++) setFn(8, k, bit(k));
+      setFn(8, 7, bit(6)); setFn(8, 8, bit(7)); setFn(7, 8, bit(8));
+      for (k = 9; k < 15; k++) setFn(14 - k, 8, bit(k));
+      for (k = 0; k < 8; k++) setFn(size - 1 - k, 8, bit(k));
+      for (k = 8; k < 15; k++) setFn(8, size - 15 + k, bit(k));
+      setFn(8, size - 8, true); // dark module
+    }
+    drawFormat(0); // reserve format modules before data placement
+    var bits = [];
+    codewords.forEach(function (cw) { for (var b = 7; b >= 0; b--) bits.push((cw >>> b) & 1); });
+    for (i = 0; i < 7; i++) bits.push(0); // remainder bits (Versions 3 and 5)
+    var idx = 0;
+    for (var right = size - 1; right >= 1; right -= 2) {
+      if (right === 6) right = 5;
+      for (var vert = 0; vert < size; vert++) {
+        for (var j = 0; j < 2; j++) {
+          var x = right - j;
+          var upward = ((right + 1) & 2) === 0;
+          var yy = upward ? size - 1 - vert : vert;
+          if (!isFunction[yy][x]) {
+            modules[yy][x] = idx < bits.length ? bits[idx] === 1 : false;
+            idx++;
+          }
+        }
+      }
+    }
+    for (var r = 0; r < size; r++) for (var c = 0; c < size; c++)
+      if (!isFunction[r][c] && MASK_FNS[mask](r, c)) modules[r][c] = !modules[r][c];
+    drawFormat(mask);
+    return modules;
+  }
+  function penaltyScore(m) {
+    var size = m.length, score = 0, r, c, run, color;
+    function linePenalty(line) {
+      var s = 0, runLen = 1;
+      for (var i = 1; i <= line.length; i++) {
+        if (i < line.length && line[i] === line[i - 1]) runLen++;
+        else { if (runLen >= 5) s += runLen - 2; runLen = 1; }
+      }
+      return s;
+    }
+    for (r = 0; r < size; r++) score += linePenalty(m[r]);
+    for (c = 0; c < size; c++) score += linePenalty(m.map(function (row) { return row[c]; }));
+    for (r = 0; r < size - 1; r++) for (c = 0; c < size - 1; c++)
+      if (m[r][c] === m[r][c + 1] && m[r][c] === m[r + 1][c] && m[r][c] === m[r + 1][c + 1]) score += 3;
+    var dark = 0;
+    m.forEach(function (row) { row.forEach(function (v) { if (v) dark++; }); });
+    var percent = dark * 100 / (size * size);
+    score += Math.floor(Math.abs(percent - 50) / 5) * 10;
+    return score;
+  }
+  function qrMatrix(text) {
+    var payload = String(text == null ? "" : text);
+    var bytes = utf8Bytes(payload);
+    if (!bytes.length) throw new Error("QR payload is empty.");
+    if (bytes.length > QR_MAX_BYTES)
+      throw new Error("QR payload is " + bytes.length + " bytes; a label QR holds up to " + QR_MAX_BYTES +
+        ". Shorten the label base URL or asset ID.");
+    var spec = bytes.length <= 42
+      ? { version: 3, size: 29, dataCodewords: 44, eccPerBlock: 26, blocks: 1 }
+      : { version: 5, size: 37, dataCodewords: 86, eccPerBlock: 24, blocks: 2 };
+    var data = qrDataCodewords(bytes, spec.dataCodewords);
+    var blockLen = spec.dataCodewords / spec.blocks;
+    var dataBlocks = [], eccBlocks = [], b, i;
+    for (b = 0; b < spec.blocks; b++) {
+      var block = data.slice(b * blockLen, (b + 1) * blockLen);
+      dataBlocks.push(block);
+      eccBlocks.push(rsRemainder(block, spec.eccPerBlock));
+    }
+    var all = [];
+    for (i = 0; i < blockLen; i++) for (b = 0; b < spec.blocks; b++) all.push(dataBlocks[b][i]);
+    for (i = 0; i < spec.eccPerBlock; i++) for (b = 0; b < spec.blocks; b++) all.push(eccBlocks[b][i]);
+    var best = null;
+    for (var mask = 0; mask < 8; mask++) {
+      var modules = buildMatrix(all, mask, spec.size);
+      var score = penaltyScore(modules);
+      if (!best || score < best.score) best = { modules: modules, mask: mask, score: score };
+    }
+    return { size: spec.size, version: spec.version, eccLevel: "M", mask: best.mask,
+      payload: payload, modules: best.modules, dataCodewords: data,
+      eccCodewords: eccBlocks.reduce(function (acc, blk) { return acc.concat(blk); }, []) };
+  }
+  /* Deterministic visual fallback bars (NOT a scannable standard) — only used
+     when a payload is too long for the label QR, and labeled as such in the UI. */
+  function barcodeBars(text) {
+    var bars = [], h = 2166136261;
+    var s = String(text || "");
+    for (var i = 0; i < 48; i++) {
+      h ^= s.charCodeAt(i % Math.max(1, s.length)) + i;
+      h = Math.imul(h, 16777619) >>> 0;
+      bars.push(1 + (h % 3));
+    }
+    return bars;
+  }
+
+  /* ---------- Fictional demo seed (relative dates, always current) ---------- */
+  function seedState(now) {
+    var base = now ? new Date(now) : new Date();
+    var state = emptyState();
+    function iso(days, hours) {
+      var d = new Date(base); d.setDate(d.getDate() + (days || 0)); d.setHours(d.getHours() + (hours || 0));
+      return d.toISOString();
+    }
+    var seedAssets = [
+      ["Cordless drill driver", "Power tools", "SN-DEMO-0101", "Tool crib — shelf A", "good", 120, "Demo data (fictional). Two batteries + charger in case."],
+      ["Rotary hammer drill", "Power tools", "SN-DEMO-0102", "Tool crib — shelf A", "good", 200, "Demo data (fictional)."],
+      ["Extension ladder 24 ft", "Ladders & access", "SN-DEMO-0201", "Yard rack", "fair", -6, "Demo data (fictional). Inspect feet and rungs."],
+      ["Digital multimeter", "Test equipment", "SN-DEMO-0301", "Test bench drawer 2", "excellent", 90, "Demo data (fictional). Calibration sticker on back."],
+      ["Thermal imaging camera", "Test equipment", "SN-DEMO-0302", "Test bench cabinet", "excellent", 150, "Demo data (fictional)."],
+      ["Blood pressure monitor", "Clinical equipment", "SN-DEMO-0401", "Clinic room 3", "good", 5, "Demo data (fictional). Cuff sizes in side pouch."],
+      ["Portable suction unit", "Clinical equipment", "SN-DEMO-0402", "Clinic storage B", "good", 40, "Demo data (fictional)."],
+      ["Exam-room tablet", "IT & office", "SN-DEMO-0501", "Front counter", "good", 300, "Demo data (fictional). Case + stylus."],
+      ["Label printer", "IT & office", "SN-DEMO-0502", "Front counter", "good", 180, "Demo data (fictional). Spare label rolls below counter."],
+      ["Floor scrubber", "Cleaning", "SN-DEMO-0601", "Janitor closet", "needs-repair", -2, "Demo data (fictional). Pad driver slips under load."],
+      ["Torque wrench set", "Hand tools", "SN-DEMO-0701", "Tool crib — shelf C", "good", 60, "Demo data (fictional)."],
+      ["AED trainer (training only)", "Safety", "SN-DEMO-0801", "Training room", "good", 25, "Demo data (fictional). Trainer unit — not a live AED."]
+    ];
+    seedAssets.forEach(function (row, i) {
+      addAsset(state, { name: row[0], category: row[1], serial: row[2], location: row[3],
+        condition: row[4], maintenanceDue: addDaysKey(base, row[5]), notes: row[6],
+        status: row[0] === "Floor scrubber" ? "maintenance" : "available" },
+        { demo: true, at: iso(-30 + i) });
+    });
+    checkoutAsset(state, "AST-1001", { person: "Demo: Sam Rivera", dueBack: iso(-1),
+      condition: "good", notes: "Demo checkout — kitchen remodel job." }, { at: iso(-3) });
+    checkoutAsset(state, "AST-1008", { person: "Demo: Priya Nair", dueBack: iso(0, 4),
+      condition: "good", notes: "Demo checkout — intake forms." }, { at: iso(0, -2) });
+    checkoutAsset(state, "AST-1004", { person: "Demo: Jordan Ellis", dueBack: iso(1),
+      condition: "excellent", notes: "Demo checkout — panel diagnostics." }, { at: iso(-1) });
+    /* One completed round trip so history/audit have depth. */
+    checkoutAsset(state, "AST-1002", { person: "Demo: Sam Rivera", dueBack: iso(-8),
+      condition: "good", notes: "Demo checkout — anchor bolts." }, { at: iso(-10) });
+    checkinAsset(state, "AST-1002", { condition: "good", notes: "Demo return — cleaned, bits complete." }, { at: iso(-8, -3) });
+    return state;
+  }
+
+  function validateStateShape(obj) {
+    if (!obj || typeof obj !== "object") return "Backup is not a JSON object.";
+    if (!Array.isArray(obj.assets) || !Array.isArray(obj.checkouts) || !Array.isArray(obj.audit))
+      return "Backup must contain assets, checkouts, and audit arrays (export it from AssetCheck).";
+    for (var i = 0; i < obj.assets.length; i++) {
+      var a = obj.assets[i];
+      if (!a || !trim(a.id) || !trim(a.name)) return "Backup asset #" + (i + 1) + " is missing an id or name.";
+    }
+    return "";
+  }
+  function normalizeState(obj) {
+    var state = emptyState();
+    state.settings = Object.assign(state.settings, obj.settings || {});
+    state.assets = clone(obj.assets); state.checkouts = clone(obj.checkouts); state.audit = clone(obj.audit);
+    state.seq = Object.assign(state.seq, obj.seq || {});
+    state.assets.forEach(function (a) {
+      a.category = a.category || "Other"; a.serial = a.serial || ""; a.location = a.location || "";
+      a.status = STATUSES.indexOf(a.status) >= 0 ? a.status : "available";
+      a.condition = CONDITIONS.indexOf(a.condition) >= 0 ? a.condition : "good";
+      a.maintenanceDue = a.maintenanceDue || ""; a.notes = a.notes || "";
+    });
+    return state;
+  }
+
+  var api = { STATUSES: STATUSES, CONDITIONS: CONDITIONS, CATEGORIES: CATEGORIES,
+    QR_MAX_BYTES: QR_MAX_BYTES, emptyState: emptyState, seedState: seedState,
+    findAsset: findAsset, activeCheckoutFor: activeCheckoutFor,
+    addAsset: addAsset, updateAsset: updateAsset, deleteAsset: deleteAsset,
+    checkoutAsset: checkoutAsset, checkinAsset: checkinAsset,
+    overdueCheckouts: overdueCheckouts, alerts: alerts, dashboard: dashboard,
+    filterAssets: filterAssets, auditFor: auditFor, checkoutsFor: checkoutsFor,
+    knownPeople: knownPeople, assetsToCSV: assetsToCSV, checkoutsToCSV: checkoutsToCSV,
+    importAssetsCSV: importAssetsCSV, parseCSV: parseCSV,
+    qrPayloadForAsset: qrPayloadForAsset, parseAssetCode: parseAssetCode,
+    qrMatrix: qrMatrix, barcodeBars: barcodeBars,
+    validateStateShape: validateStateShape, normalizeState: normalizeState,
+    todayKey: todayKey, clone: clone };
+  global.AssetCheckCore = api;
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+})(typeof window !== "undefined" ? window : globalThis);
+</script>
+<script id="assetcheck-ui">
+"use strict";
+(function () {
+  var C = window.AssetCheckCore;
+  var STORAGE_KEY = "assetcheck.v1";
+  var state, selectedLabels = new Set(), editingId = null, checkoutId = null, checkinId = null, detailId = null;
+  var cameraStream = null, cameraTimer = null;
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (ch) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch];
+    });
+  }
+  function fmtDateTime(iso) {
+    if (!iso) return "—";
+    var d = new Date(iso);
+    return isNaN(d) ? iso : d.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+  }
+  function fmtDate(key) {
+    if (!key) return "—";
+    var d = new Date(key + "T12:00:00");
+    return isNaN(d) ? key : d.toLocaleDateString(undefined, { dateStyle: "medium" });
+  }
+  function statusLabel(s) { return s.replace("-", " ").replace(/\b\w/g, function (c) { return c.toUpperCase(); }); }
+  function conditionLabel(s) { return statusLabel(s || ""); }
+  var toastTimer = null;
+  function toast(msg) {
+    var t = $("toast"); t.textContent = msg; t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove("show"); }, 3400);
+  }
+  function showErrors(boxId, errors, warnings) {
+    var box = $(boxId);
+    var items = (errors || []).concat(warnings || []);
+    if (!items.length) { box.classList.remove("show"); box.innerHTML = ""; return; }
+    box.innerHTML = "<strong>Please fix:</strong><ul>" + items.map(function (e) {
+      return "<li>" + esc(e) + "</li>";
+    }).join("") + "</ul>";
+    box.classList.add("show");
+  }
+
+  function loadState() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (!C.validateStateShape(parsed)) return C.normalizeState(parsed);
+      }
+    } catch (e) { /* fall through to demo seed */ }
+    var seeded = C.seedState(new Date());
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(seeded)); } catch (e) {}
+    return seeded;
+  }
+  function save() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    catch (e) { toast("Could not save to browser storage — export a backup from Data & settings."); }
+  }
+
+  function qrSvg(payload, px) {
+    var q = C.qrMatrix(payload);
+    var quiet = 2, total = q.size + quiet * 2, path = "";
+    q.modules.forEach(function (row, y) {
+      row.forEach(function (dark, x) {
+        if (dark) path += "M" + (x + quiet) + " " + (y + quiet) + "h1v1h-1z";
+      });
+    });
+    return '<svg width="' + px + '" height="' + px + '" viewBox="0 0 ' + total + " " + total +
+      '" role="img" aria-label="QR code for ' + esc(payload) + '">' +
+      '<rect width="' + total + '" height="' + total + '" fill="#fff"/>' +
+      '<path d="' + path + '" fill="#111"/></svg>';
+  }
+  function barcodeSvg(text) {
+    var bars = C.barcodeBars(text), x = 0, rects = "";
+    bars.forEach(function (w, i) {
+      if (i % 2 === 0) rects += '<rect x="' + x + '" y="0" width="' + w + '" height="44" fill="#111"/>';
+      x += w + 1;
+    });
+    return '<svg width="110" height="44" viewBox="0 0 ' + x + ' 44" role="img" aria-label="Visual code (not scannable)">' +
+      '<rect width="' + x + '" height="44" fill="#fff"/>' + rects + "</svg>";
+  }
+  function labelQrHtml(asset, px) {
+    var payload = C.qrPayloadForAsset(asset, state.settings.labelBaseUrl);
+    try {
+      return { html: qrSvg(payload, px), payload: payload, warning: "" };
+    } catch (e) {
+      return { html: barcodeSvg(asset.id), payload: payload,
+        warning: "QR payload too long (" + payload.length + " chars) — this visual code is not scannable. Shorten the label base URL." };
+    }
+  }
+
+  function currentFilters() {
+    return { query: $("searchInput").value, category: $("categoryFilter").value,
+      status: $("statusFilter").value, location: $("locationFilter").value, sort: $("sortSelect").value };
+  }
+  function fillSelect(select, values, allLabel) {
+    var current = select.value;
+    select.innerHTML = '<option value="">' + esc(allLabel) + "</option>" + values.map(function (v) {
+      return '<option value="' + esc(v) + '">' + esc(v) + "</option>";
+    }).join("");
+    if (values.indexOf(current) >= 0) select.value = current;
+  }
+  function uniqueSorted(values) {
+    return Array.from(new Set(values.filter(Boolean))).sort(function (a, b) { return a.localeCompare(b); });
+  }
+
+  function render() {
+    var now = new Date();
+    var dash = C.dashboard(state, now);
+    $("statTotal").textContent = dash.total;
+    $("statAvailable").textContent = dash.available;
+    $("statOut").textContent = dash.checkedOut;
+    $("statOverdue").textContent = dash.overdue;
+    $("statMaint").textContent = dash.maintenance;
+    $("statAlerts").textContent = dash.alerts;
+    var badge = $("alertBadge");
+    badge.textContent = dash.alerts;
+    badge.classList.toggle("hidden", dash.alerts === 0);
+    $("demoBanner").classList.toggle("hidden", !state.assets.some(function (a) { return a.demo; }));
+
+    fillSelect($("categoryFilter"), uniqueSorted(state.assets.map(function (a) { return a.category; })), "All categories");
+    fillSelect($("locationFilter"), uniqueSorted(state.assets.map(function (a) { return a.location; })), "All locations");
+    $("categoryList").innerHTML = uniqueSorted(C.CATEGORIES.concat(state.assets.map(function (a) { return a.category; })))
+      .map(function (v) { return '<option value="' + esc(v) + '">'; }).join("");
+    $("locationList").innerHTML = uniqueSorted(state.assets.map(function (a) { return a.location; }))
+      .map(function (v) { return '<option value="' + esc(v) + '">'; }).join("");
+    $("personList").innerHTML = C.knownPeople(state)
+      .map(function (v) { return '<option value="' + esc(v) + '">'; }).join("");
+
+    renderAssets(now);
+    renderAlerts(now);
+    renderLabels();
+    $("orgNameInput").value = state.settings.orgName || "";
+    $("labelBaseUrlInput").value = state.settings.labelBaseUrl || "";
+  }
+
+  function renderAssets(now) {
+    var list = C.filterAssets(state, currentFilters());
+    var overdueIds = new Set(C.overdueCheckouts(state, now).map(function (c) { return c.assetId; }));
+    $("resultCount").textContent = "Showing " + list.length + " of " + state.assets.length + " assets.";
+    $("assetEmpty").classList.toggle("hidden", list.length > 0);
+    if (!list.length) {
+      $("assetEmptyText").textContent = state.assets.length
+        ? "Try clearing the search or filters."
+        : "Your registry is empty — add your first asset, or import a CSV in Data & settings.";
+    }
+    $("assetList").innerHTML = list.map(function (a) {
+      var active = C.activeCheckoutFor(state, a.id);
+      var meta = [a.id, a.category, a.serial ? "Serial " + a.serial : "", a.location || "No location",
+        "Condition: " + conditionLabel(a.condition),
+        a.maintenanceDue ? "Maintenance due " + fmtDate(a.maintenanceDue) : ""].filter(Boolean).join(" · ");
+      var holder = active
+        ? '<div class="meta">With <strong>' + esc(active.person) + "</strong> since " + esc(fmtDateTime(active.checkedOutAt)) +
+          " · due back " + esc(fmtDateTime(active.dueBack)) +
+          (overdueIds.has(a.id) ? ' <span class="pill overdue">Overdue</span>' : "") + "</div>"
+        : "";
+      var actions = "";
+      if (a.status === "available")
+        actions += '<button class="btn small" type="button" data-action="checkout" data-id="' + esc(a.id) + '">Check out</button>';
+      if (a.status === "checked-out")
+        actions += '<button class="btn small" type="button" data-action="checkin" data-id="' + esc(a.id) + '">Check in</button>';
+      actions += '<button class="btn secondary small" type="button" data-action="detail" data-id="' + esc(a.id) + '">Details &amp; history</button>';
+      actions += '<button class="btn secondary small" type="button" data-action="edit" data-id="' + esc(a.id) + '">Edit</button>';
+      return '<article class="asset">' +
+        '<label><input type="checkbox" data-label-toggle="' + esc(a.id) + '"' +
+          (selectedLabels.has(a.id) ? " checked" : "") +
+          ' aria-label="Select ' + esc(a.name) + ' for QR label sheet"></label>' +
+        "<div><h3>" + esc(a.name) + ' <span class="pill ' + esc(a.status) + '">' + esc(statusLabel(a.status)) + "</span>" +
+        (a.demo ? ' <span class="pill demo">Demo</span>' : "") + "</h3>" +
+        '<div class="meta">' + esc(meta) + "</div>" + holder +
+        (a.notes ? '<div class="meta">' + esc(a.notes) + "</div>" : "") + "</div>" +
+        '<div class="actions">' + actions + "</div></article>";
+    }).join("");
+  }
+
+  function renderAlerts(now) {
+    var list = C.alerts(state, now);
+    $("alertsEmpty").classList.toggle("hidden", list.length > 0);
+    $("alertsList").innerHTML = list.map(function (al) {
+      var when = al.kind.indexOf("maintenance") === 0 ? fmtDate(al.at) : fmtDateTime(al.at);
+      return '<div class="alert-item ' + (al.severity === "critical" ? "critical" : "") + '">' +
+        '<div><span class="what">' + esc(al.assetName) + '</span> <span class="pill">' + esc(al.assetId) + "</span>" +
+        '<div class="when">' + esc(al.message) + " · " + esc(when) + "</div></div>" +
+        '<button class="btn secondary small" type="button" data-action="detail" data-id="' + esc(al.assetId) + '">Open</button></div>';
+    }).join("");
+  }
+
+  function renderLabels() {
+    var chosen = state.assets.filter(function (a) { return selectedLabels.has(a.id); });
+    $("labelCount").textContent = chosen.length + " label" + (chosen.length === 1 ? "" : "s") + " selected.";
+    $("labelEmpty").classList.toggle("hidden", chosen.length > 0);
+    var org = state.settings.orgName || "AssetCheck";
+    $("labelSheet").innerHTML = chosen.map(function (a) {
+      var qr = labelQrHtml(a, 104);
+      return '<div class="label"><div class="qr-box">' + qr.html +
+        '<div class="code">' + esc(a.id) + "</div></div><div>" +
+        '<div class="org">' + esc(org) + "</div><h3>" + esc(a.name) + "</h3>" +
+        '<div class="meta">' + esc([a.category, a.serial ? "Serial " + a.serial : "", a.location].filter(Boolean).join(" · ")) + "</div>" +
+        '<div class="meta">Scan to check out / in</div>' +
+        (qr.warning ? '<div class="warn-note">' + esc(qr.warning) + "</div>" : "") +
+        '<label class="label-select no-print"><input type="checkbox" data-label-toggle="' + esc(a.id) +
+        '" checked> Include in sheet</label></div></div>';
+    }).join("");
+  }
+
+  function switchView(name) {
+    ["assets", "alerts", "labels", "data"].forEach(function (v) {
+      $("view-" + v).classList.toggle("hidden", v !== name);
+    });
+    document.querySelectorAll("[data-view-btn]").forEach(function (btn) {
+      btn.setAttribute("aria-pressed", btn.getAttribute("data-view-btn") === name ? "true" : "false");
+    });
+  }
+
+  function openDialog(id) {
+    var d = $(id);
+    if (typeof d.showModal === "function") { if (!d.open) d.showModal(); }
+    else d.setAttribute("open", "");
+  }
+  function closeDialog(el) {
+    var d = el.closest("dialog");
+    if (d) { if (typeof d.close === "function" && d.open) d.close(); else d.removeAttribute("open"); }
+  }
+
+  function openAssetForm(asset) {
+    editingId = asset ? asset.id : null;
+    $("assetDialogTitle").textContent = asset ? "Edit asset" : "Add asset";
+    $("assetFormSubmit").textContent = asset ? "Save changes" : "Add asset";
+    $("fAssetId").value = asset ? asset.id : "";
+    $("fAssetId").disabled = !!asset;
+    $("fName").value = asset ? asset.name : "";
+    $("fCategory").value = asset ? asset.category : "";
+    $("fSerial").value = asset ? asset.serial : "";
+    $("fLocation").value = asset ? asset.location : "";
+    $("fStatus").value = asset && asset.status !== "checked-out" ? asset.status : "available";
+    $("fStatus").disabled = !!(asset && asset.status === "checked-out");
+    $("fCondition").value = asset ? asset.condition : "good";
+    $("fMaintenanceDue").value = asset ? asset.maintenanceDue : "";
+    $("fNotes").value = asset ? asset.notes : "";
+    showErrors("assetFormError", []);
+    openDialog("assetDialog");
+    $("fName").focus();
+  }
+  function defaultDueValue() {
+    var d = new Date(); d.setDate(d.getDate() + 1); d.setHours(17, 0, 0, 0);
+    var pad = function (n) { return String(n).padStart(2, "0"); };
+    return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + "T" + pad(d.getHours()) + ":" + pad(d.getMinutes());
+  }
+  function openCheckout(asset) {
+    checkoutId = asset.id;
+    $("checkoutAssetName").textContent = asset.name + " (" + asset.id + ") — currently at " + (asset.location || "no set location") + ".";
+    $("coPerson").value = ""; $("coDue").value = defaultDueValue();
+    $("coCondition").value = asset.condition; $("coNotes").value = "";
+    showErrors("checkoutError", []);
+    openDialog("checkoutDialog");
+    $("coPerson").focus();
+  }
+  function openCheckin(asset) {
+    checkinId = asset.id;
+    var active = C.activeCheckoutFor(state, asset.id);
+    $("checkinAssetName").textContent = asset.name + " (" + asset.id + ")" +
+      (active ? " — with " + active.person + " since " + fmtDateTime(active.checkedOutAt) +
+        ", due back " + fmtDateTime(active.dueBack) + "." : ".");
+    $("ciCondition").value = asset.condition;
+    $("ciDestination").value = "available";
+    $("ciLocation").value = ""; $("ciNotes").value = "";
+    showErrors("checkinError", []);
+    openDialog("checkinDialog");
+  }
+  function openDetail(asset) {
+    detailId = asset.id;
+    var active = C.activeCheckoutFor(state, asset.id);
+    $("detailTitle").textContent = asset.name;
+    $("detailSub").innerHTML = '<span class="pill ' + esc(asset.status) + '">' + esc(statusLabel(asset.status)) + "</span>" +
+      (asset.demo ? ' <span class="pill demo">Demo data (fictional)</span>' : "");
+    var rows = [["Asset ID", asset.id], ["Category", asset.category], ["Serial", asset.serial || "—"],
+      ["Location", asset.location || "—"], ["Condition", conditionLabel(asset.condition)],
+      ["Maintenance due", fmtDate(asset.maintenanceDue)], ["Notes", asset.notes || "—"],
+      ["Added", fmtDateTime(asset.createdAt)]];
+    $("detailKv").innerHTML = rows.map(function (r) {
+      return "<dt>" + esc(r[0]) + "</dt><dd>" + esc(r[1]) + "</dd>";
+    }).join("");
+    var qr = labelQrHtml(asset, 132);
+    $("detailQr").innerHTML = qr.html + '<div class="code">' + esc(asset.id) + "</div>" +
+      '<div class="meta" style="font-size:.75rem;color:#444;overflow-wrap:anywhere">' + esc(qr.payload) + "</div>" +
+      (qr.warning ? '<div class="warn-note" style="font-size:.75rem;color:#b3261e;font-weight:700">' + esc(qr.warning) + "</div>" : "");
+    var history = C.checkoutsFor(state, asset.id);
+    $("detailCheckout").innerHTML = (active
+      ? '<p><strong>Currently with ' + esc(active.person) + "</strong> since " + esc(fmtDateTime(active.checkedOutAt)) +
+        ", due back " + esc(fmtDateTime(active.dueBack)) + ".</p>"
+      : "<p>Not currently checked out.</p>") +
+      (history.length ? "<h3 style='margin:14px 0 0'>Checkout history</h3><ul class='timeline'>" +
+        history.map(function (c) {
+          return "<li><strong>" + esc(c.person) + "</strong> · out " + esc(fmtDateTime(c.checkedOutAt)) +
+            " · due " + esc(fmtDateTime(c.dueBack)) + " · " +
+            (c.returnedAt ? "returned " + esc(fmtDateTime(c.returnedAt)) +
+              (Date.parse(c.returnedAt) > Date.parse(c.dueBack) ? " (late)" : " (on time)") +
+              ", condition in: " + esc(conditionLabel(c.conditionIn)) : "<strong>still out</strong>") +
+            (c.notesOut ? "<br>Out: " + esc(c.notesOut) : "") +
+            (c.notesIn ? "<br>In: " + esc(c.notesIn) : "") + "</li>";
+        }).join("") + "</ul>" : "");
+    var audit = C.auditFor(state, asset.id);
+    $("detailAudit").innerHTML = audit.length ? audit.map(function (e) {
+      return "<li><strong>" + esc(statusLabel(e.type)) + "</strong>" +
+        (e.actor ? " · " + esc(e.actor) : "") +
+        '<div class="when">' + esc(fmtDateTime(e.at)) + "</div>" +
+        (e.detail ? "<div>" + esc(e.detail) + "</div>" : "") + "</li>";
+    }).join("") : "<li>No audit entries yet.</li>";
+    var actions = "";
+    if (asset.status === "available")
+      actions += '<button class="btn" type="button" data-action="checkout" data-id="' + esc(asset.id) + '">Check out</button>';
+    if (asset.status === "checked-out")
+      actions += '<button class="btn" type="button" data-action="checkin" data-id="' + esc(asset.id) + '">Check in</button>';
+    actions += '<button class="btn secondary" type="button" data-action="edit" data-id="' + esc(asset.id) + '">Edit</button>';
+    actions += '<button class="btn secondary" type="button" data-action="print-label" data-id="' + esc(asset.id) + '">Print label</button>';
+    if (asset.status !== "checked-out")
+      actions += '<button class="btn danger" type="button" data-action="delete" data-id="' + esc(asset.id) + '">Delete</button>';
+    actions += '<button class="btn secondary" type="button" data-close-dialog>Close</button>';
+    $("detailActions").innerHTML = actions;
+    openDialog("detailDialog");
+  }
+  function findOrToast(id) {
+    var asset = C.findAsset(state, id);
+    if (!asset) toast("Asset " + id + " was not found in this registry.");
+    return asset;
+  }
+
+  function download(filename, text, type) {
+    var blob = new Blob([text], { type: type || "text/plain;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+  function stamp() { return C.todayKey(new Date()); }
+
+  /* ---------- Events ---------- */
+  document.querySelectorAll("[data-view-btn]").forEach(function (btn) {
+    btn.addEventListener("click", function () { switchView(btn.getAttribute("data-view-btn")); });
+  });
+  ["searchInput", "categoryFilter", "statusFilter", "locationFilter", "sortSelect"].forEach(function (id) {
+    $(id).addEventListener("input", function () { renderAssets(new Date()); });
+    $(id).addEventListener("change", function () { renderAssets(new Date()); });
+  });
+  $("clearFiltersBtn").addEventListener("click", function () {
+    $("searchInput").value = ""; $("categoryFilter").value = "";
+    $("statusFilter").value = ""; $("locationFilter").value = ""; $("sortSelect").value = "name";
+    renderAssets(new Date());
+  });
+  $("addAssetBtn").addEventListener("click", function () { openAssetForm(null); });
+
+  document.addEventListener("click", function (ev) {
+    var closeBtn = ev.target.closest("[data-close-dialog]");
+    if (closeBtn) { closeDialog(closeBtn); return; }
+    var btn = ev.target.closest("[data-action]");
+    if (!btn) return;
+    var asset = findOrToast(btn.getAttribute("data-id"));
+    if (!asset) return;
+    var action = btn.getAttribute("data-action");
+    if (action === "checkout") { closeDialog(btn); openCheckout(asset); }
+    else if (action === "checkin") { closeDialog(btn); openCheckin(asset); }
+    else if (action === "edit") { closeDialog(btn); openAssetForm(asset); }
+    else if (action === "detail") openDetail(asset);
+    else if (action === "print-label") {
+      selectedLabels = new Set([asset.id]);
+      closeDialog(btn); switchView("labels"); render();
+      toast("Label sheet set to " + asset.id + " — use Print label sheet.");
+    } else if (action === "delete") {
+      if (!window.confirm("Delete “" + asset.name + "” (" + asset.id + ") from the registry? Its audit history is kept.")) return;
+      var res = C.deleteAsset(state, asset.id);
+      if (!res.ok) { toast(res.errors.join(" ")); return; }
+      selectedLabels.delete(asset.id);
+      closeDialog(btn); save(); render();
+      toast("Deleted " + asset.id + ".");
+    }
+  });
+  document.addEventListener("change", function (ev) {
+    var box = ev.target.closest("[data-label-toggle]");
+    if (!box) return;
+    var id = box.getAttribute("data-label-toggle");
+    if (box.checked) selectedLabels.add(id); else selectedLabels.delete(id);
+    renderAssets(new Date()); renderLabels();
+  });
+
+  $("assetForm").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var input = { id: $("fAssetId").value, name: $("fName").value, category: $("fCategory").value,
+      serial: $("fSerial").value, location: $("fLocation").value, status: $("fStatus").value,
+      condition: $("fCondition").value, maintenanceDue: $("fMaintenanceDue").value, notes: $("fNotes").value };
+    var res;
+    if (editingId) {
+      var current = C.findAsset(state, editingId);
+      if (current && current.status === "checked-out") input.status = "checked-out";
+      res = C.updateAsset(state, editingId, input);
+    } else res = C.addAsset(state, input);
+    if (!res.ok) { showErrors("assetFormError", res.errors, res.warnings); return; }
+    selectedLabels.add(res.asset.id);
+    closeDialog(ev.target); save(); render();
+    toast((editingId ? "Saved " : "Added ") + res.asset.id + " — " + res.asset.name + "." +
+      ((res.warnings || []).length ? " " + res.warnings.join(" ") : ""));
+  });
+  $("checkoutForm").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var res = C.checkoutAsset(state, checkoutId, { person: $("coPerson").value,
+      dueBack: $("coDue").value, condition: $("coCondition").value, notes: $("coNotes").value });
+    if (!res.ok) { showErrors("checkoutError", res.errors); return; }
+    closeDialog(ev.target); save(); render();
+    toast(res.asset.name + " checked out to " + res.checkout.person + ", due " + fmtDateTime(res.checkout.dueBack) + ".");
+  });
+  $("checkinForm").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var res = C.checkinAsset(state, checkinId, { condition: $("ciCondition").value,
+      destination: $("ciDestination").value, location: $("ciLocation").value, notes: $("ciNotes").value });
+    if (!res.ok) { showErrors("checkinError", res.errors); return; }
+    closeDialog(ev.target); save(); render();
+    toast(res.asset.name + " checked in" + (res.late ? " (late)" : "") +
+      (res.asset.status === "maintenance" ? " and sent to maintenance." : "."));
+  });
+
+  $("scanForm").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var code = C.parseAssetCode($("scanInput").value);
+    var err = $("scanError");
+    if (!code) { err.textContent = "Enter or scan a label code first."; err.classList.remove("hidden"); return; }
+    var asset = C.findAsset(state, code);
+    if (!asset) {
+      err.textContent = "No asset with ID “" + code + "” in this registry. Check the code, or add the asset first.";
+      err.classList.remove("hidden"); return;
+    }
+    err.classList.add("hidden"); $("scanInput").value = "";
+    openDetail(asset);
+  });
+
+  function stopCamera() {
+    if (cameraTimer) { clearInterval(cameraTimer); cameraTimer = null; }
+    if (cameraStream) { cameraStream.getTracks().forEach(function (t) { t.stop(); }); cameraStream = null; }
+    $("cameraVideo").srcObject = null;
+  }
+  $("closeCameraBtn").addEventListener("click", function () { stopCamera(); closeDialog(this); });
+  $("cameraDialog").addEventListener("close", stopCamera);
+  $("cameraBtn").addEventListener("click", function () {
+    if (!("BarcodeDetector" in window) || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      toast("Camera scanning is not supported in this browser — scan the label with your phone camera app, or type the code.");
+      $("scanInput").focus();
+      return;
+    }
+    openDialog("cameraDialog");
+    $("cameraMsg").textContent = "Point the camera at an AssetCheck QR label.";
+    var detector;
+    try { detector = new window.BarcodeDetector({ formats: ["qr_code"] }); }
+    catch (e) { $("cameraMsg").textContent = "QR detection is not available here — type the code instead."; return; }
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } }).then(function (stream) {
+      cameraStream = stream;
+      var video = $("cameraVideo");
+      video.srcObject = stream;
+      return video.play();
+    }).then(function () {
+      cameraTimer = setInterval(function () {
+        detector.detect($("cameraVideo")).then(function (codes) {
+          if (!codes.length) return;
+          var code = C.parseAssetCode(codes[0].rawValue || "");
+          stopCamera(); closeDialog($("closeCameraBtn"));
+          var asset = C.findAsset(state, code);
+          if (asset) openDetail(asset);
+          else toast("Scanned “" + code + "”, but no asset with that ID is in this registry.");
+        }).catch(function () { /* keep scanning */ });
+      }, 350);
+    }).catch(function () {
+      $("cameraMsg").textContent = "Camera access was denied or unavailable. Type the label code instead.";
+    });
+  });
+
+  $("selectAllLabelsBtn").addEventListener("click", function () {
+    selectedLabels = new Set(state.assets.map(function (a) { return a.id; }));
+    render();
+  });
+  $("clearLabelsBtn").addEventListener("click", function () { selectedLabels.clear(); render(); });
+  $("printLabelsBtn").addEventListener("click", function () {
+    if (!selectedLabels.size) { toast("Select at least one asset before printing labels."); return; }
+    document.body.classList.add("printing-labels");
+    window.print();
+    setTimeout(function () { document.body.classList.remove("printing-labels"); }, 500);
+  });
+  window.addEventListener("afterprint", function () { document.body.classList.remove("printing-labels"); });
+
+  $("settingsForm").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var base = $("labelBaseUrlInput").value.trim();
+    if (base && !/^https?:\/\//i.test(base)) {
+      toast("Label base URL must start with http:// or https:// — settings not saved.");
+      return;
+    }
+    state.settings.orgName = $("orgNameInput").value.trim();
+    state.settings.labelBaseUrl = base;
+    save(); render();
+    toast("Settings saved. New labels will use them — reprint labels if the base URL changed.");
+  });
+  $("exportAssetsBtn").addEventListener("click", function () {
+    download("assetcheck-assets-" + stamp() + ".csv", C.assetsToCSV(state), "text/csv;charset=utf-8");
+    toast("Exported " + state.assets.length + " assets to CSV.");
+  });
+  $("exportCheckoutsBtn").addEventListener("click", function () {
+    download("assetcheck-checkouts-" + stamp() + ".csv", C.checkoutsToCSV(state), "text/csv;charset=utf-8");
+    toast("Exported " + state.checkouts.length + " checkout records to CSV.");
+  });
+  $("exportJsonBtn").addEventListener("click", function () {
+    download("assetcheck-backup-" + stamp() + ".json", JSON.stringify(state, null, 2), "application/json");
+    toast("Full backup exported (assets, checkouts, audit history, settings).");
+  });
+  $("templateBtn").addEventListener("click", function () {
+    download("assetcheck-import-template.csv",
+      "id,name,category,serial,location,status,condition,maintenance_due,notes\r\n" +
+      ",Cordless drill driver,Power tools,SN-0001,Tool crib,available,good,2027-01-15,Leave id blank to auto-assign\r\n",
+      "text/csv;charset=utf-8");
+  });
+  function showImportResult(text) {
+    var box = $("importResult");
+    box.textContent = text;
+    box.classList.remove("hidden");
+  }
+  $("importCsvInput").addEventListener("change", function () {
+    var file = this.files && this.files[0];
+    this.value = "";
+    if (!file) return;
+    file.text().then(function (text) {
+      var res = C.importAssetsCSV(state, text);
+      state.assets.forEach(function (a) { selectedLabels.add(a.id); });
+      save(); render();
+      var lines = ["CSV import: " + res.added + " added, " + res.updated + " updated."];
+      res.warnings.forEach(function (w) { lines.push("Warning: " + w); });
+      res.errors.forEach(function (e) { lines.push("Error: " + e); });
+      showImportResult(lines.join("\n"));
+      toast(res.errors.length ? "CSV import finished with errors — see details." : "CSV import complete.");
+    }).catch(function () { showImportResult("Could not read that file."); });
+  });
+  $("importJsonInput").addEventListener("change", function () {
+    var file = this.files && this.files[0];
+    this.value = "";
+    if (!file) return;
+    if (!window.confirm("Restore this backup? It replaces the current registry, checkouts, and audit history in this browser.")) return;
+    file.text().then(function (text) {
+      var parsed;
+      try { parsed = JSON.parse(text); }
+      catch (e) { showImportResult("That file is not valid JSON — nothing was changed."); return; }
+      var problem = C.validateStateShape(parsed);
+      if (problem) { showImportResult(problem + " Nothing was changed."); return; }
+      state = C.normalizeState(parsed);
+      selectedLabels = new Set(state.assets.map(function (a) { return a.id; }));
+      save(); render();
+      showImportResult("Backup restored: " + state.assets.length + " assets, " +
+        state.checkouts.length + " checkouts, " + state.audit.length + " audit entries.");
+      toast("Backup restored.");
+    }).catch(function () { showImportResult("Could not read that file."); });
+  });
+  $("resetDemoBtn").addEventListener("click", function () {
+    if (!window.confirm("Replace everything with the fictional demo data? Export a backup first if you need the current data.")) return;
+    state = C.seedState(new Date());
+    selectedLabels = new Set(state.assets.map(function (a) { return a.id; }));
+    save(); render(); switchView("assets");
+    toast("Demo data restored (fictional tools and people).");
+  });
+  $("clearAllBtn").addEventListener("click", function () {
+    if (!window.confirm("Clear the whole registry? This removes all assets, checkouts, and audit history from this browser.")) return;
+    state = C.emptyState();
+    selectedLabels.clear();
+    save(); render(); switchView("assets");
+    toast("Registry cleared. Add your first asset or import a CSV.");
+  });
+
+  function openFromHash() {
+    var m = /[#?&]asset=([^&#\s]+)/i.exec(window.location.hash || "");
+    if (!m) return;
+    var asset = C.findAsset(state, decodeURIComponent(m[1]));
+    if (asset) openDetail(asset);
+    else toast("Label code “" + decodeURIComponent(m[1]) + "” is not in this registry yet.");
+  }
+  window.addEventListener("hashchange", openFromHash);
+
+  state = loadState();
+  selectedLabels = new Set(state.assets.map(function (a) { return a.id; }));
+  render();
+  openFromHash();
+})();
+</script>
+</body>
+</html>
